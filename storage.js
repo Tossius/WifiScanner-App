@@ -1,6 +1,7 @@
 import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 const STORAGE_KEY = 'rssi_fingerprints';
 const CSV_FILENAME = 'rssi_fingerprints.csv';
@@ -81,6 +82,20 @@ function buildCSV(fingerprints) {
 
 export async function exportCSV(fingerprints) {
   const csv = buildCSV(fingerprints);
+
+  if (Platform.OS === 'web') {
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = CSV_FILENAME;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    return CSV_FILENAME;
+  }
+
   const path = FileSystem.documentDirectory + CSV_FILENAME;
   await FileSystem.writeAsStringAsync(path, csv, {
     encoding: FileSystem.EncodingType.UTF8,

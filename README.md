@@ -56,6 +56,50 @@ npx expo prebuild --platform android
 npx expo run:android
 ```
 
+### 5. Run on laptop (web)
+
+```bash
+npm run web
+```
+
+Then open the local URL shown by Expo (usually `http://localhost:19006`).
+
+> Note:
+> - On laptop/web, WiFi and BLE hardware scanning is disabled.
+> - You can still use the UI, view history, and export CSV.
+
+### 6. Run as Windows desktop app (Electron)
+
+Install desktop dependencies:
+
+```bash
+cd desktop
+npm install
+```
+
+Run desktop app in development mode:
+
+```bash
+npm run dev
+```
+
+Build desktop renderer:
+
+```bash
+npm run build
+```
+
+Package a Windows installer:
+
+```bash
+npm run dist
+```
+
+Desktop notes:
+- WiFi scan uses Windows network APIs through Node (`node-wifi`).
+- BLE scan enumerates Windows Bluetooth devices through PowerShell APIs.
+- BLE RSSI values are currently best-effort placeholders (`-100`) because the shell API does not expose live signal strength directly.
+
 Or build an APK with EAS:
 
 ```bash
@@ -84,14 +128,12 @@ All permissions are requested at runtime on first scan.
 ```
 rssi-fingerprint-collector/
 ├── App.js                    # Root app with tab navigation
-├── screens/
-│   ├── CollectScreen.js      # WiFi + BLE scan & save UI
-│   └── HistoryScreen.js      # View, expand, delete, export
-├── components/
-│   └── SignalBar.js          # Reusable RSSI signal bar widget
-├── utils/
-│   ├── scanners.js           # useWifiScan + useBleScan hooks
-│   └── storage.js            # AsyncStorage + CSV export helpers
+├── CollectScreen.js          # WiFi + BLE scan & save UI
+├── HistoryScreen.js          # View, expand, delete, export
+├── SignalBar.js              # Reusable RSSI signal bar widget
+├── scanners.js               # useWifiScan + useBleScan hooks
+├── storage.js                # AsyncStorage + CSV export helpers
+├── desktop/                  # Electron desktop app (Windows)
 ├── app.json                  # Expo config + Android permissions
 └── package.json
 ```

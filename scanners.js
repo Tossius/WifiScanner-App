@@ -53,7 +53,13 @@ export function useWifiScan() {
     }
   }, []);
 
-  return { results, scanning, error, scan };
+  const supported = Platform.OS === 'android' && !!WifiManager;
+  const unsupportedMessage =
+    Platform.OS !== 'android'
+      ? 'WiFi scanning is only available on Android devices.'
+      : 'WiFi scanner module is unavailable in this build.';
+
+  return { results, scanning, error, scan, supported, unsupportedMessage };
 }
 
 //BLE scanning: Uses react-native-ble-manager
@@ -141,5 +147,11 @@ export function useBleScan() {
     };
   }, []);
 
-  return { results, scanning, error, scan, getResults };
+  const supported = Platform.OS === 'android' && !!BleManager;
+  const unsupportedMessage =
+    Platform.OS !== 'android'
+      ? 'BLE scanning is only available on Android devices.'
+      : 'BLE scanner module is unavailable in this build.';
+
+  return { results, scanning, error, scan, getResults, supported, unsupportedMessage };
 }

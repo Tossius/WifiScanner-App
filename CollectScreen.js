@@ -84,6 +84,7 @@ export default function CollectScreen({ onSaved }) {
 
   const isScanning = wifi.scanning || ble.scanning;
   const hasResults = wifi.results.length > 0 || ble.results.length > 0;
+  const canScan = wifi.supported && ble.supported;
 
   return (
     <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
@@ -110,9 +111,9 @@ export default function CollectScreen({ onSaved }) {
       {/* Scan button */}
       <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
         <TouchableOpacity
-          style={[styles.scanBtn, isScanning && styles.scanBtnActive]}
+          style={[styles.scanBtn, isScanning && styles.scanBtnActive, !canScan && styles.scanBtnDisabled]}
           onPress={handleScan}
-          disabled={isScanning}
+          disabled={isScanning || !canScan}
           activeOpacity={0.8}
         >
           {isScanning ? (
@@ -123,10 +124,17 @@ export default function CollectScreen({ onSaved }) {
               </Text>
             </View>
           ) : (
-            <Text style={styles.scanBtnText}> Scan Now</Text>
+            <Text style={styles.scanBtnText}>{canScan ? ' Scan Now' : 'Scan unavailable on laptop/web'}</Text>
           )}
         </TouchableOpacity>
       </Animated.View>
+
+      {!canScan && (
+        <View style={styles.errorBox}>
+          <Text style={styles.errorText}>{wifi.unsupportedMessage}</Text>
+          <Text style={styles.errorText}>{ble.unsupportedMessage}</Text>
+        </View>
+      )}
 
       {/* Errors */}
       {(wifi.error || ble.error) && (
@@ -258,6 +266,9 @@ const styles = StyleSheet.create({
   },
   scanBtnActive: {
     backgroundColor: '#00C980',
+  },
+  scanBtnDisabled: {
+    backgroundColor: '#6B7280',
   },
   scanBtnContent: {
     flexDirection: 'row',
