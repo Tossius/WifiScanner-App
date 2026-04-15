@@ -97,8 +97,8 @@ npm run dist
 
 Desktop notes:
 - WiFi scan uses Windows network APIs through Node (`node-wifi`).
-- BLE scan enumerates Windows Bluetooth devices through PowerShell APIs.
-- BLE RSSI values are currently best-effort placeholders (`-100`) because the shell API does not expose live signal strength directly.
+- BLE scan uses Python `bleak` (WinRT backend) and reports real RSSI from BLE advertisements.
+- Install desktop BLE dependency once with: `python -m pip install -r desktop/requirements.txt`.
 
 Or build an APK with EAS:
 

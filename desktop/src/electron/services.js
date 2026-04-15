@@ -43,15 +43,41 @@ async function scanWifi() {
 
 async function scanBle(durationMs = 4000) {
   try {
-    await new Promise((resolve) => setTimeout(resolve, durationMs));
-    const command = [
-      '$ErrorActionPreference = "Stop"',
-      '$items = Get-PnpDevice -Class Bluetooth | Where-Object { $_.FriendlyName -ne $null }',
-      '$items | Select-Object InstanceId,FriendlyName | ConvertTo-Json'
-    ].join('; ');
+    const safeDurationSec = Math.max(1, Math.floor((Number(durationMs) || 4000) / 1000));
+    const pythonScript = `
+import asyncio
+import json
+import sys
+
+from bleak import BleakScanner
+
+timeout = float(sys.argv[1])
+
+async def run():
+    discovered = await BleakScanner.discover(timeout=timeout, return_adv=True)
+    rows = []
+    for address, payload in discovered.items():
+        device, adv = payload
+        name = (getattr(device, "name", None) or getattr(adv, "local_name", None) or "Unknown")
+        rssi = getattr(device, "rssi", None)
+        if rssi is None:
+            rssi = getattr(adv, "rssi", None)
+        if rssi is None:
+            continue
+        rows.append({
+            "id": address,
+            "name": name,
+            "rssi": int(rssi)
+        })
+    rows.sort(key=lambda x: x["rssi"], reverse=True)
+    print(json.dumps(rows))
+
+asyncio.run(run())
+`.trim();
+
     const { stdout } = await execFileAsync(
-      'powershell',
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command],
+      'python',
+      ['-c', pythonScript, String(safeDurationSec)],
       { maxBuffer: 1024 * 1024 * 5 }
     );
 
@@ -61,17 +87,16 @@ async function scanBle(durationMs = 4000) {
 
     const parsed = JSON.parse(stdout);
     const rows = (Array.isArray(parsed) ? parsed : [parsed]).map((device) => ({
-      id: device.InstanceId || 'unknown',
-      name: device.FriendlyName || 'Unknown',
-      // Windows shell APIs do not expose live BLE RSSI via Get-PnpDevice.
-      rssi: -100
+      id: device.id || device.InstanceId || 'unknown',
+      name: device.name || device.FriendlyName || 'Unknown',
+      rssi: typeof device.rssi === 'number' ? device.rssi : Number(device.rssi || -100)
     }));
     return { ok: true, data: rows, error: null };
   } catch (error) {
     return {
       ok: false,
       data: [],
-      error: `BLE scan failed: ${error.message}. Ensure Bluetooth is enabled and PowerShell has device access.`
+      error: `BLE scan failed: ${error.message}. Install Python package "bleak" and ensure Bluetooth is enabled.`
     };
   }
 }

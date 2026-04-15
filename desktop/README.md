@@ -7,11 +7,14 @@ Windows Electron app for collecting WiFi/Bluetooth fingerprints with local JSON 
 - Node.js 18+
 - Windows 10/11
 - WiFi and Bluetooth enabled
+- Python 3.10+ (`python` on PATH)
+- Python package: `bleak` (for real BLE RSSI)
 
 ## Install
 
 ```bash
 npm install
+python -m pip install -r requirements.txt
 ```
 
 ## Run (Development)
@@ -41,5 +44,5 @@ Output is written to `desktop/release/`.
 ## Notes
 
 - WiFi scanning is implemented with `node-wifi`.
-- BLE scanning currently enumerates Bluetooth devices through PowerShell and returns placeholder RSSI values (`-100`) due shell API limitations on live RSSI.
+- BLE scanning is implemented with Python `bleak` and returns real RSSI from BLE advertisements.
 - Fingerprints are stored in Electron `userData` as `fingerprints.json`.
